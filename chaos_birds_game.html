@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Nunito',sans-serif;background:#1a0a2e;overflow-x:hidden;min-height:100vh}
+  #app{display:flex;flex-direction:column;align-items:center;min-height:100vh}
+
+  /* SCREEN MANAGEMENT */
+  .screen{display:none;width:100%;min-height:100vh;flex-direction:column;align-items:center}
+  .screen.active{display:flex}
+
+  /* TITLE SCREEN */
+  #title-screen{background:linear-gradient(180deg,#0f0520 0%,#1a0a2e 40%,#2d1b4e 100%);position:relative;overflow:hidden;justify-content:center}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 2s infinite alternate}
+  @keyframes twinkle{from{opacity:.2}to{opacity:1}}
+  .title-content{z-index:2;text-align:center;padding:40px 20px}
+  .game-title{font-family:'Bangers',cursive;font-size:72px;color:#FFD700;text-shadow:0 0 30px #ff6b35,0 4px 0 #c8a000;line-height:1;letter-spacing:4px}
+  .game-subtitle{font-family:'Bangers',cursive;font-size:28px;color:#ff6b35;letter-spacing:2px;margin-top:8px}
+  .bird-parade{display:flex;justify-content:center;gap:20px;margin:30px 0;flex-wrap:wrap}
+  .title-bird{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;animation:float 3s ease-in-out infinite;cursor:pointer;border:3px solid rgba(255,255,255,0.3);position:relative}
+  .title-bird.locked{filter:grayscale(1);opacity:0.4}
+  .title-bird:nth-child(1){animation-delay:0s}
+  .title-bird:nth-child(2){animation-delay:.5s}
+  .title-bird:nth-child(3){animation-delay:1s}
+  .title-bird:nth-child(4){animation-delay:1.5s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .btn-primary{font-family:'Bangers',cursive;font-size:32px;letter-spacing:2px;padding:14px 50px;background:linear-gradient(135deg,#ff6b35,#ff3366);border:none;border-radius:50px;color:#fff;cursor:pointer;box-shadow:0 8px 25px rgba(255,107,53,.5);transition:all .2s;margin:10px}
+  .btn-primary:hover{transform:scale(1.05);box-shadow:0 12px 35px rgba(255,107,53,.7)}
+  .btn-secondary{font-family:'Bangers',cursive;font-size:22px;letter-spacing:2px;padding:10px 35px;background:linear-gradient(135deg,#7c3aed,#4c1d95);border:none;border-radius:50px;color:#fff;cursor:pointer;transition:all .2s;margin:10px}
+  .btn-secondary:hover{transform:scale(1.05)}
+  .birds-unlock-info{color:rgba(255,255,255,0.6);font-size:13px;margin-top:8px}
+
+  /* WORLD SELECT */
+  #world-screen{background:linear-gradient(180deg,#0f0520,#1a0a2e);padding:20px;align-items:center}
+  .screen-title{font-family:'Bangers',cursive;font-size:48px;color:#FFD700;text-shadow:0 2px 0 #c8a000;text-align:center;margin:20px 0}
+  .worlds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;width:100%;max-width:900px;padding:20px}
+  .world-card{border-radius:20px;padding:24px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;border:2px solid transparent}
+  .world-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,.4)}
+  .world-card.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.5)}
+  .world-card.locked::after{content:'🔒';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:40px}
+  .world-1{background:linear-gradient(135deg,#1e3a5f,#0d2137);border-color:#4a9eff}
+  .world-2{background:linear-gradient(135deg,#3a1e1e,#1a0d0d);border-color:#ff4a4a}
+  .world-3{background:linear-gradient(135deg,#1e3a1e,#0d1a0d);border-color:#4aff6b}
+  .world-4{background:linear-gradient(135deg,#3a2a1e,#1a120d);border-color:#ffaa4a}
+  .world-emoji{font-size:40px;margin-bottom:8px}
+  .world-name{font-family:'Bangers',cursive;font-size:26px;color:#fff;letter-spacing:1px}
+  .world-diff{display:flex;gap:4px;margin:6px 0}
+  .world-diff span{font-size:16px}
+  .world-desc{color:rgba(255,255,255,.7);font-size:13px;margin-top:6px}
+  .world-progress{margin-top:10px}
+  .progress-bar{background:rgba(255,255,255,.2);border-radius:10px;height:8px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#FFD700,#ff6b35);transition:width .5s}
+  .progress-text{font-size:12px;color:rgba(255,255,255,.6);margin-top:4px}
+
+  /* LEVEL SELECT */
+  #level-screen{background:linear-gradient(180deg,#0f0520,#1a0a2e);padding:20px;align-items:center}
+  .levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%;max-width:700px;padding:20px}
+  .level-btn{aspect-ratio:1;border-radius:15px;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bangers',cursive;font-size:20px;transition:all .2s;position:relative}
+  .level-btn.completed{background:linear-gradient(135deg,#1a7a2e,#0f4d1c);color:#4aff6b;border:2px solid #4aff6b}
+  .level-btn.available{background:linear-gradient(135deg,#2d4a8a,#1a2d5a);color:#4a9eff;border:2px solid #4a9eff}
+  .level-btn.locked{background:rgba(255,255,255,.05);color:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.1);cursor:not-allowed}
+  .level-btn.boss{border-color:#ff6b35!important}
+  .level-btn .stars-row{display:flex;gap:2px;font-size:12px;margin-top:2px}
+  .back-btn{font-family:'Bangers',cursive;font-size:22px;padding:10px 30px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);border-radius:30px;color:#fff;cursor:pointer;margin:10px;transition:all .2s}
+  .back-btn:hover{background:rgba(255,255,255,.2)}
+
+  /* GAME SCREEN */
+  #game-screen{background:#000;position:relative;overflow:hidden;padding:0;justify-content:flex-start}
+  #game-canvas{display:block;width:100%;touch-action:none}
+  .game-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px;pointer-events:none;z-index:10}
+  .hud-left{display:flex;flex-direction:column;gap:6px}
+  .hud-birds{display:flex;gap:8px;flex-wrap:wrap}
+  .hud-bird{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid rgba(255,255,255,.5);transition:all .3s}
+  .hud-bird.active{border-color:#FFD700;box-shadow:0 0 10px #FFD700;transform:scale(1.1)}
+  .hud-bird.used{opacity:.3;filter:grayscale(1)}
+  .hud-score{font-family:'Bangers',cursive;font-size:26px;color:#FFD700;text-shadow:0 2px 0 #c8a000}
+  .hud-level-name{font-size:13px;color:rgba(255,255,255,.7);max-width:200px}
+  .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .enemies-left{font-family:'Bangers',cursive;font-size:22px;color:#ff4a4a}
+  .pause-btn{pointer-events:all;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);border-radius:12px;color:#fff;font-size:20px;padding:6px 12px;cursor:pointer;font-family:'Bangers',cursive;letter-spacing:1px}
+  .slingshot-hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.5);font-size:13px;pointer-events:none;z-index:10}
+
+  /* WIN/LOSE OVERLAY */
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20;flex-direction:column}
+  .overlay.show{display:flex}
+  .overlay-win{background:rgba(0,50,0,.85)}
+  .overlay-lose{background:rgba(50,0,0,.85)}
+  .overlay-content{text-align:center;padding:40px;border-radius:24px;max-width:400px}
+  .overlay-win .overlay-content{background:rgba(0,80,20,.9);border:2px solid #4aff6b}
+  .overlay-lose .overlay-content{background:rgba(80,0,0,.9);border:2px solid #ff4a4a}
+  .overlay-title{font-family:'Bangers',cursive;font-size:56px;letter-spacing:3px}
+  .overlay-win .overlay-title{color:#4aff6b}
+  .overlay-lose .overlay-title{color:#ff4a4a}
+  .overlay-stars{font-size:40px;margin:10px 0}
+  .overlay-score{font-family:'Bangers',cursive;font-size:32px;color:#FFD700}
+  .overlay-subtitle{color:rgba(255,255,255,.8);font-size:15px;margin:8px 0}
+  .overlay-btns{display:flex;gap:12px;margin-top:20px;justify-content:center;flex-wrap:wrap}
+  .overlay-btn{font-family:'Bangers',cursive;font-size:22px;padding:10px 28px;border-radius:30px;border:none;cursor:pointer;transition:all .2s}
+  .overlay-btn:hover{transform:scale(1.05)}
+  .btn-retry{background:linear-gradient(135deg,#ff6b35,#ff3366);color:#fff}
+  .btn-next{background:linear-gradient(135deg,#4aff6b,#00cc44);color:#1a0a2e}
+  .btn-worlds{background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff}
+  .unlock-banner{background:rgba(255,215,0,.15);border:2px solid #FFD700;border-radius:12px;padding:12px 20px;margin-top:12px;text-align:center}
+  .unlock-banner .bird-big{font-size:36px;display:block;margin-bottom:4px}
+  .unlock-banner p{color:#FFD700;font-family:'Bangers',cursive;font-size:18px;letter-spacing:1px}
+
+  /* FINAL BOSS SCREEN */
+  .boss-intro{position:absolute;inset:0;z-index:30;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .boss-intro.show{display:flex}
+  .boss-title{font-family:'Bangers',cursive;font-size:52px;color:#ff4a4a;text-shadow:0 0 30px #ff0000;animation:shake .3s infinite}
+  @keyframes shake{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+  .boss-text{color:#fff;font-size:16px;margin:12px 0;max-width:400px;line-height:1.6}
+  .lightning{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .lightning-bolt{position:absolute;width:3px;background:linear-gradient(180deg,transparent,#fff,#7c3aed,transparent);animation:lightning-flash 1.5s infinite;opacity:0}
+  @keyframes lightning-flash{0%,90%,100%{opacity:0}95%{opacity:1}}
+
+  /* ENDLESS MODE */
+  #endless-screen{background:linear-gradient(180deg,#0f0520,#1a0a2e);align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+  .endless-content{max-width:500px}
+  .endless-title{font-family:'Bangers',cursive;font-size:56px;color:#ff6b35;letter-spacing:3px;text-shadow:0 0 20px #ff6b35}
+  .endless-desc{color:rgba(255,255,255,.7);font-size:15px;margin:16px 0;line-height:1.7}
+
+  /* SECRET ENDING */
+  #ending-screen{background:#000;align-items:center;justify-content:center;padding:40px 20px;text-align:center;position:relative}
+  .ending-credits{font-size:18px;color:rgba(255,255,255,.8);line-height:2;font-family:'Bangers',cursive;letter-spacing:2px}
+  .ending-dialogue{margin:20px 0;text-align:left;max-width:400px}
+  .char-line{padding:10px 16px;border-radius:12px;margin:8px 0;font-size:16px}
+  .char-prince{background:rgba(255,107,53,.2);border-left:4px solid #ff6b35;color:#ffcc99}
+  .char-akash{background:rgba(74,158,255,.2);border-left:4px solid #4a9eff;color:#99ccff}
+  .ending-message{font-family:'Bangers',cursive;font-size:28px;color:#FFD700;margin:20px 0;letter-spacing:2px}
+
+  /* RESPONSIVE */
+  @media(max-width:480px){
+    .game-title{font-size:48px}
+    .levels-grid{grid-template-columns:repeat(5,1fr);gap:8px}
+    .level-btn{font-size:16px}
+    .worlds-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE SCREEN -->
+<div id="title-screen" class="screen active">
+  <div class="stars" id="stars-bg"></div>
+  <div class="title-content">
+    <div class="game-title">CHAOS BIRDS</div>
+    <div class="game-subtitle">The Chaos Palace Chronicles</div>
+    <div class="bird-parade">
+      <div class="title-bird" style="background:radial-gradient(circle,#ff6b35,#cc3300)" title="Ragini Bird — Legendary">🐦</div>
+      <div class="title-bird locked" id="tb-daksh" style="background:radial-gradient(circle,#4a9eff,#0044cc)" title="Daksh Bird — Locked">🐤</div>
+      <div class="title-bird locked" id="tb-himanshu" style="background:radial-gradient(circle,#4aff6b,#00aa22)" title="Himanshu Bird — Locked">🦜</div>
+      <div class="title-bird locked" id="tb-tanu" style="background:radial-gradient(circle,#ff4aff,#aa00cc)" title="Tanu Bird — Locked">🦅</div>
+    </div>
+    <div class="birds-unlock-info">Complete worlds to unlock new birds!</div>
+    <br>
+    <button class="btn-primary" onclick="showScreen('world-screen')">▶ PLAY</button>
+    <button class="btn-secondary" onclick="showEndless()">∞ ENDLESS MODE</button>
+  </div>
+</div>
+
+<!-- WORLD SELECT -->
+<div id="world-screen" class="screen">
+  <div class="screen-title">🌍 SELECT WORLD</div>
+  <div class="worlds-grid" id="worlds-grid"></div>
+  <button class="back-btn" onclick="showScreen('title-screen')">← BACK</button>
+</div>
+
+<!-- LEVEL SELECT -->
+<div id="level-screen" class="screen">
+  <div class="screen-title" id="level-screen-title">WORLD 1</div>
+  <div class="levels-grid" id="levels-grid"></div>
+  <button class="back-btn" onclick="showScreen('world-screen')">← WORLDS</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen">
+  <canvas id="game-canvas"></canvas>
+  <div class="game-hud">
+    <div class="hud-left">
+      <div class="hud-score" id="hud-score">0</div>
+      <div class="hud-level-name" id="hud-level-name"></div>
+      <div class="hud-birds" id="hud-birds"></div>
+    </div>
+    <div class="hud-right">
+      <button class="pause-btn" onclick="togglePause()">⏸ PAUSE</button>
+      <div class="enemies-left" id="hud-enemies">👾 ?</div>
+    </div>
+  </div>
+  <div class="slingshot-hint" id="slingshot-hint">🖱 Click & Drag to aim • Release to launch</div>
+  <div class="overlay overlay-win" id="win-overlay">
+    <div class="overlay-content">
+      <div class="overlay-title">LEVEL CLEAR!</div>
+      <div class="overlay-stars" id="win-stars">⭐⭐⭐</div>
+      <div class="overlay-score" id="win-score">Score: 0</div>
+      <div class="overlay-subtitle" id="win-subtitle"></div>
+      <div id="unlock-area"></div>
+      <div class="overlay-btns">
+        <button class="overlay-btn btn-retry" onclick="restartLevel()">↺ RETRY</button>
+        <button class="overlay-btn btn-next" id="next-level-btn" onclick="nextLevel()">NEXT ➜</button>
+        <button class="overlay-btn btn-worlds" onclick="showScreen('world-screen')">🌍 WORLDS</button>
+      </div>
+    </div>
+  </div>
+  <div class="overlay overlay-lose" id="lose-overlay">
+    <div class="overlay-content">
+      <div class="overlay-title">GAME OVER</div>
+      <div style="font-size:48px;margin:10px">💥</div>
+      <div class="overlay-subtitle">The brothers are victorious... for now!</div>
+      <div class="overlay-btns">
+        <button class="overlay-btn btn-retry" onclick="restartLevel()">↺ RETRY</button>
+        <button class="overlay-btn btn-worlds" onclick="showScreen('world-screen')">🌍 WORLDS</button>
+      </div>
+    </div>
+  </div>
+  <div class="boss-intro" id="boss-intro">
+    <div class="lightning" id="lightning-container"></div>
+    <div style="font-size:60px;animation:float 2s ease-in-out infinite">⚡</div>
+    <div class="boss-title" id="boss-intro-title">BOSS BATTLE!</div>
+    <div class="boss-text" id="boss-intro-text"></div>
+    <button class="btn-primary" onclick="startBossBattle()" style="margin-top:20px;pointer-events:all">⚔ FIGHT!</button>
+  </div>
+</div>
+
+<!-- ENDLESS SCREEN -->
+<div id="endless-screen" class="screen">
+  <div class="endless-content">
+    <div class="endless-title">∞ ENDLESS MODE</div>
+    <div style="font-size:60px;margin:20px">🌀</div>
+    <div class="endless-desc">
+      The chaos never ends! Prince and Akash return with infinite defenses.<br><br>
+      Survive as long as you can. Each wave gets harder. All unlocked birds are available!
+    </div>
+    <button class="btn-primary" onclick="startEndless()">START ENDLESS</button>
+    <br>
+    <button class="back-btn" onclick="showScreen('title-screen')">← BACK</button>
+  </div>
+</div>
+
+<!-- SECRET ENDING SCREEN -->
+<div id="ending-screen" class="screen">
+  <div style="z-index:2;width:100%;max-width:500px;padding:20px">
+    <div class="ending-credits">★ SECRET ENDING ★</div>
+    <div style="font-size:50px;margin:20px">🎬</div>
+    <p style="color:rgba(255,255,255,.6);font-size:14px">After the credits roll...</p>
+    <div class="ending-dialogue">
+      <div class="char-line char-prince">
+        <strong>Prince:</strong> "Round 2?"
+      </div>
+      <div class="char-line char-akash">
+        <strong>Akash:</strong> "We'll return!"
+      </div>
+    </div>
+    <div class="ending-message">🎮 MORE LEVELS COMING SOON...</div>
+    <p style="color:rgba(255,255,255,.5);font-size:13px;margin-bottom:20px">This unlocks Endless Mode!</p>
+    <button class="btn-primary" onclick="unlockEndless();showScreen('endless-screen')">🌀 ENDLESS MODE UNLOCKED!</button>
+    <br>
+    <button class="back-btn" onclick="showScreen('title-screen')">← MAIN MENU</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// =====================
+// GAME DATA
+// =====================
+const GAME_DATA = {
+  worlds: [
+    {
+      id:1, name:"Daily Chaos", emoji:"🏠", diff:"⭐", desc:"Prince stole the snacks! (Levels 1–5)",
+      color:"world-1", reward:"Daksh Bird", rewardEmoji:"🐤", unlocked:true,
+      levels:[
+        {n:1,name:"Missing Snacks",desc:"Prince stole the snacks.",boss:false,enemies:3,wind:0},
+        {n:2,name:"Charger Mystery",desc:"Akash borrowed the charger forever.",boss:false,enemies:3,wind:0},
+        {n:3,name:"Pillow Fort Defense",desc:"Brothers built defenses using pillows!",boss:false,enemies:4,wind:0},
+        {n:4,name:"TV Remote Battle",desc:"Nobody can find the remote.",boss:false,enemies:4,wind:0},
+        {n:5,name:"Double Trouble",desc:"Prince and Akash fight together!",boss:true,enemies:5,wind:0},
+      ]
+    },
+    {
+      id:2, name:"House of Disasters", emoji:"🏚", diff:"⭐⭐", desc:"Wi-Fi war & midnight kitchen raids (Levels 6–10)",
+      color:"world-2", reward:"Himanshu Bird", rewardEmoji:"🦜", unlocked:false,
+      levels:[
+        {n:6,name:"The Wi-Fi War",desc:"The brothers are using all the internet.",boss:false,enemies:4,wind:.5},
+        {n:7,name:"Study Time Sabotage",desc:"They disturb everyone during study hours!",boss:false,enemies:4,wind:.5},
+        {n:8,name:"Midnight Kitchen Raid",desc:"Snacks disappear at midnight.",boss:false,enemies:5,wind:.5},
+        {n:9,name:"Meme Attack",desc:"The brothers distract everyone with endless memes.",boss:false,enemies:5,wind:.5},
+        {n:10,name:"Giant Pillow Castle",desc:"First Mini-Boss Stage!",boss:true,enemies:6,wind:.5},
+      ]
+    },
+    {
+      id:3, name:"Friendship Kingdom", emoji:"🏰", diff:"⭐⭐⭐", desc:"Moving platforms & fortress battles (Levels 11–15)",
+      color:"world-3", reward:"Tanu Bird", rewardEmoji:"🦅", unlocked:false,
+      levels:[
+        {n:11,name:"Chaos Bridge",desc:"Moving platforms appear!",boss:false,enemies:5,wind:.8,moving:true},
+        {n:12,name:"Rainy Night Battle",desc:"Wind affects bird trajectories.",boss:false,enemies:5,wind:1.5},
+        {n:13,name:"Triple Defense Tower",desc:"Three structures at once!",boss:false,enemies:6,wind:.8},
+        {n:14,name:"Prince's Secret Bunker",desc:"Heavy walls and hidden enemies.",boss:false,enemies:6,wind:.8},
+        {n:15,name:"Akash's Fortress",desc:"Mini Boss Battle!",boss:true,enemies:7,wind:1},
+      ]
+    },
+    {
+      id:4, name:"Legendary Chaos", emoji:"⚔", diff:"⭐⭐⭐⭐", desc:"Extreme difficulty! Final battle awaits (Levels 16–20)",
+      color:"world-4", reward:"Legendary Mode", rewardEmoji:"⚡", unlocked:false,
+      levels:[
+        {n:16,name:"Reverse Gravity Zone",desc:"Objects behave strangely...",boss:false,enemies:6,wind:0,gravity:-1},
+        {n:17,name:"The Labyrinth Castle",desc:"Enemies hidden inside maze structures.",boss:false,enemies:7,wind:.5},
+        {n:18,name:"Infinite Meme Machine",desc:"Random obstacles appear!",boss:false,enemies:7,wind:1,random:true},
+        {n:19,name:"Brothers United",desc:"Prince and Akash combine their powers!",boss:false,enemies:8,wind:1},
+        {n:20,name:"CHAOS PALACE FINAL",desc:'⚫ LEGENDARY RAGINI BIRD AWAKENS!',boss:true,enemies:10,wind:0,final:true},
+      ]
+    }
+  ]
+};
+
+// STATE
+let gameState = {
+  progress: JSON.parse(localStorage.getItem('chaosProgress') || '{}'),
+  endlessUnlocked: false,
+  currentWorld: 0,
+  currentLevel: null,
+  score: 0
+};
+
+function saveProgress(){localStorage.setItem('chaosProgress',JSON.stringify(gameState.progress));}
+function getLevelKey(w,l){return `w${w}l${l}`;}
+
+// CANVAS & PHYSICS ENGINE
+let canvas, ctx;
+let physicsWorld = null;
+let animFrame = null;
+let isPaused = false;
+
+// =====================
+// SCREEN MANAGEMENT
+// =====================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='world-screen') renderWorlds();
+  if(id==='title-screen') updateTitleBirds();
+  if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+}
+
+function updateTitleBirds(){
+  const prog = gameState.progress;
+  const dakshUnlocked = Object.keys(prog).some(k=>parseInt(k.replace(/w\d+l/,''))>=5&&prog[k]);
+  const himUnlocked = Object.keys(prog).some(k=>parseInt(k.replace(/w\d+l/,''))>=10&&prog[k]);
+  const tanuUnlocked = Object.keys(prog).some(k=>parseInt(k.replace(/w\d+l/,''))>=15&&prog[k]);
+  document.getElementById('tb-daksh')?.classList.toggle('locked',!dakshUnlocked);
+  document.getElementById('tb-himanshu')?.classList.toggle('locked',!himUnlocked);
+  document.getElementById('tb-tanu')?.classList.toggle('locked',!tanuUnlocked);
+}
+
+// =====================
+// WORLD SCREEN
+// =====================
+function renderWorlds(){
+  const grid = document.getElementById('worlds-grid');
+  grid.innerHTML = '';
+  GAME_DATA.worlds.forEach((w,wi)=>{
+    const completedInWorld = w.levels.filter(l=>gameState.progress[getLevelKey(w.id,l.n)]).length;
+    const pct = Math.round(completedInWorld/w.levels.length*100);
+    const unlocked = wi===0 || (gameState.progress[getLevelKey(wi,wi*5)] && completedInWorld===0) || 
+                     GAME_DATA.worlds[wi-1].levels.every(l=>gameState.progress[getLevelKey(wi,l.n)]) ||
+                     completedInWorld>0;
+    const card = document.createElement('div');
+    card.className = `world-card ${w.color}${unlocked?'':' locked'}`;
+    card.innerHTML = `
+      <div class="world-emoji">${w.emoji}</div>
+      <div class="world-name">WORLD ${w.id}: ${w.name.toUpperCase()}</div>
+      <div class="world-diff">${w.diff.split('').map(s=>`<span>${s}</span>`).join('')}</div>
+      <div class="world-desc">${w.desc}</div>
+      <div class="world-progress">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-text">${completedInWorld}/${w.levels.length} levels · ${pct}% complete</div>
+      </div>
+    `;
+    if(unlocked) card.onclick = ()=>showLevelSelect(wi);
+    grid.appendChild(card);
+  });
+}
+
+function showLevelSelect(wi){
+  gameState.currentWorld = wi;
+  const world = GAME_DATA.worlds[wi];
+  document.getElementById('level-screen-title').textContent = `WORLD ${world.id}: ${world.name.toUpperCase()}`;
+  const grid = document.getElementById('levels-grid');
+  grid.innerHTML='';
+  world.levels.forEach((level,li)=>{
+    const completed = gameState.progress[getLevelKey(world.id,level.n)];
+    const prevDone = li===0 || gameState.progress[getLevelKey(world.id,world.levels[li-1].n)];
+    const available = prevDone || li===0;
+    const btn = document.createElement('button');
+    let cls = 'level-btn';
+    if(completed) cls+=' completed';
+    else if(available) cls+=' available';
+    else cls+=' locked';
+    if(level.boss) cls+=' boss';
+    btn.className = cls;
+    const stars = completed ? (gameState.progress[getLevelKey(world.id,level.n)+'-stars']||'⭐') : '';
+    btn.innerHTML = `
+      ${level.final?'👑':level.boss?'💀':level.n}
+      <div class="stars-row">${stars}</div>
+    `;
+    btn.title = level.name;
+    if(available || completed) btn.onclick = ()=>loadLevel(wi, li);
+    grid.appendChild(btn);
+  });
+  showScreen('level-screen');
+}
+
+// =====================
+// PHYSICS GAME ENGINE
+// =====================
+function loadLevel(wi, li){
+  gameState.currentWorld = wi;
+  gameState.currentLevel = li;
+  const world = GAME_DATA.worlds[wi];
+  const level = world.levels[li];
+  
+  if(level.final){
+    showBossIntro(level, true);
+    return;
+  }
+  if(level.boss){
+    showBossIntro(level, false);
+    return;
+  }
+  
+  startGameLevel(wi, li);
+}
+
+function showBossIntro(level, isFinal){
+  showScreen('game-screen');
+  const intro = document.getElementById('boss-intro');
+  const lc = document.getElementById('lightning-container');
+  lc.innerHTML='';
+  for(let i=0;i<5;i++){
+    const bolt = document.createElement('div');
+    bolt.className='lightning-bolt';
+    bolt.style.cssText=`left:${Math.random()*100}%;height:${100+Math.random()*200}px;animation-delay:${Math.random()*1.5}s`;
+    lc.appendChild(bolt);
+  }
+  if(isFinal){
+    document.getElementById('boss-intro-title').textContent = '⚫ LEGENDARY BOSS! ⚫';
+    document.getElementById('boss-intro-text').innerHTML = `
+      <strong style="color:#ff4a4a">Prince:</strong> "Nobody can defeat us!"<br>
+      <strong style="color:#4a9eff">Akash:</strong> "We are the rulers of chaos!"<br><br>
+      <span style="color:#FFD700;font-size:20px">⚡ LEGENDARY RAGINI BIRD AWAKENS! ⚡</span>
+    `;
+  } else {
+    document.getElementById('boss-intro-title').textContent = '💀 BOSS STAGE!';
+    document.getElementById('boss-intro-text').textContent = level.desc;
+  }
+  intro.classList.add('show');
+  intro._wi = gameState.currentWorld;
+  intro._li = gameState.currentLevel;
+}
+
+function startBossBattle(){
+  document.getElementById('boss-intro').classList.remove('show');
+  startGameLevel(gameState.currentWorld, gameState.currentLevel);
+}
+
+function startGameLevel(wi, li){
+  showScreen('game-screen');
+  document.getElementById('win-overlay').classList.remove('show');
+  document.getElementById('lose-overlay').classList.remove('show');
+  isPaused = false;
+  
+  const world = GAME_DATA.worlds[wi];
+  const level = world.levels[li];
+  
+  document.getElementById('hud-level-name').textContent = `${level.n}. ${level.name}`;
+  document.getElementById('slingshot-hint').style.display='block';
+  
+  // Setup canvas
+  canvas = document.getElementById('game-canvas');
+  ctx = canvas.getContext('2d');
+  
+  const W = Math.min(window.innerWidth, 800);
+  const H = Math.round(W * 0.5625);
+  canvas.width = W;
+  canvas.height = H;
+  
+  // Init physics world
+  physicsWorld = new PhysicsGame(canvas, ctx, world, level, wi, li);
+  physicsWorld.start();
+}
+
+// =====================
+// PHYSICS GAME CLASS
+// =====================
+class PhysicsGame {
+  constructor(canvas, ctx, world, level, wi, li){
+    this.canvas=canvas; this.ctx=ctx;
+    this.W=canvas.width; this.H=canvas.height;
+    this.world=world; this.level=level;
+    this.wi=wi; this.li=li;
+    this.score=0; this.gameOver=false; this.won=false;
+    this.gravity = level.gravity ? level.gravity * 0.3 : 0.35;
+    this.wind = (level.wind||0) * 0.01 * (Math.random()>.5?1:-1);
+    this.birds=[]; this.enemies=[]; this.blocks=[]; this.particles=[];
+    this.currentBird = 0;
+    this.dragging=false; this.dragX=0; this.dragY=0;
+    this.slingshotX = this.W*0.18; this.slingshotY = this.H*0.68;
+    this.launched=false; this.birdsInFlight=[];
+    this.frame=0;
+    this.shakeX=0; this.shakeY=0;
+    this.setupLevel();
+    this.setupBirds();
+    this.setupHUD();
+  }
+  
+  getBirdTypes(){
+    const prog = gameState.progress;
+    const types = [{emoji:'🐦',color:'#ff6b35',name:'Ragini',special:'triple'}];
+    if(Object.keys(prog).some(k=>k.includes('l5')&&prog[k])) types.push({emoji:'🐤',color:'#4a9eff',name:'Daksh',special:'speed'});
+    if(Object.keys(prog).some(k=>k.includes('l10')&&prog[k])) types.push({emoji:'🦜',color:'#4aff6b',name:'Himanshu',special:'explode'});
+    if(Object.keys(prog).some(k=>k.includes('l15')&&prog[k])) types.push({emoji:'🦅',color:'#ff4aff',name:'Tanu',special:'heavy'});
+    return types;
+  }
+
+  setupBirds(){
+    const types = this.getBirdTypes();
+    const count = Math.min(this.level.enemies+1, 6);
+    this.birdQueue=[];
+    for(let i=0;i<count;i++) this.birdQueue.push({...types[i%types.length]});
+    this.renderHUDBirds();
+  }
+
+  renderHUDBirds(){
+    const hud = document.getElementById('hud-birds');
+    hud.innerHTML='';
+    this.birdQueue.forEach((b,i)=>{
+      const d=document.createElement('div');
+      d.className='hud-bird'+(i===this.currentBird?' active':i<this.currentBird?' used':'');
+      d.style.background=`radial-gradient(circle, ${b.color}88, ${b.color})`;
+      d.textContent=b.emoji;
+      hud.appendChild(d);
+    });
+  }
+
+  setupHUD(){
+    document.getElementById('hud-score').textContent='0';
+    document.getElementById('hud-enemies').textContent=`👾 ${this.level.enemies}`;
+  }
+
+  setupLevel(){
+    const W=this.W, H=this.H;
+    this.blocks=[];
+    this.enemies=[];
+    const n = this.level.enemies;
+    const bossLevel = this.level.boss;
+    
+    // GROUND & sky color from world
+    const skyColors = ['#1a3a6b','#6b1a1a','#1a6b3a','#4a2a0a'];
+    this.skyColor = skyColors[this.wi]||'#1a3a6b';
+    
+    // Build structures
+    const structureX = W*0.55;
+    const groundY = H*0.8;
+    
+    if(this.level.n===10||bossLevel){
+      // BIG CASTLE
+      this.addCastle(structureX, groundY, bossLevel?'giant':'medium');
+    } else if(n<=4){
+      this.addSimpleStack(structureX, groundY);
+    } else {
+      this.addMultiStructure(structureX, groundY);
+    }
+    
+    // Place enemies
+    for(let i=0;i<n;i++){
+      const ex = W*0.5 + i*60 + Math.random()*30 - 15;
+      const ey = groundY - 20 - Math.floor(i/4)*50;
+      const clampedX = Math.min(ex, W*0.9);
+      const clampedY = Math.max(ey, H*0.15);
+      const isEnemy = this.level.n>=19 ? (i%2===0?'prince':'akash') : 
+                     this.level.n>=5 ? (i%2===0?'enemy':'boss-minion') : 'enemy';
+      this.enemies.push({
+        x:clampedX, y:clampedY, r:14, alive:true, type:isEnemy,
+        wobble:0, hp: bossLevel ? 3 : 1,
+        emoji: isEnemy==='prince'?'👦':isEnemy==='akash'?'🧑':'😤'
+      });
+    }
+    
+    // Moving platform for level 11+
+    if(this.level.moving){
+      this.movingPlatform = {x:W*0.5,y:H*0.55,w:80,h:12,dir:1,speed:2};
+    }
+    
+    // Random obstacles for level 18
+    if(this.level.random){
+      this.randomObstacles=[];
+      for(let i=0;i<5;i++){
+        this.randomObstacles.push({x:W*(0.4+Math.random()*0.4),y:H*(0.3+Math.random()*0.4),r:12+Math.random()*15,vx:(Math.random()-.5)*3,vy:0});
+      }
+    }
+  }
+
+  addSimpleStack(x,y){
+    const blocks = [
+      {x:x,y:y-20,w:30,h:40,color:'#8B4513'},
+      {x:x+40,y:y-20,w:30,h:40,color:'#8B4513'},
+      {x:x+8,y:y-50,w:54,h:15,color:'#A0522D'},
+    ];
+    this.blocks.push(...blocks);
+  }
+
+  addMultiStructure(x,y){
+    for(let t=0;t<2;t++){
+      const tx = x+t*110;
+      this.blocks.push(
+        {x:tx,y:y-20,w:25,h:40,color:'#8B4513'},
+        {x:tx+35,y:y-20,w:25,h:40,color:'#8B4513'},
+        {x:tx+5,y:y-45,w:50,h:12,color:'#DEB887'},
+      );
+    }
+  }
+
+  addCastle(x,y,size){
+    const s = size==='giant'?1.5:1;
+    const bw=Math.round(30*s), bh=Math.round(40*s), cw=Math.round(120*s);
+    this.blocks.push(
+      {x:x,y:y-bh,w:bw,h:bh,color:'#696969'},{x:x+cw-bw,y:y-bh,w:bw,h:bh,color:'#696969'},
+      {x:x+bw,y:y-20,w:cw-bw*2,h:20,color:'#808080'},
+      {x:x+bw/2,y:y-bh*2,w:bw,h:bh,color:'#808080'},{x:x+cw-bw*1.5,y:y-bh*2,w:bw,h:bh,color:'#808080'},
+      {x:x,y:y-bh-12,w:cw,h:12,color:'#A9A9A9'},
+    );
+    if(size==='giant'){
+      this.blocks.push(
+        {x:x+bw*1.5,y:y-bh*3,w:bw*2,h:bh,color:'#696969'},
+        {x:x,y:y-bh*2.5,w:bw*0.8,h:bh*0.8,color:'#555'},
+      );
+    }
+  }
+
+  start(){
+    if(animFrame) cancelAnimationFrame(animFrame);
+    const loop=()=>{
+      if(!isPaused){this.update();this.draw();}
+      animFrame=requestAnimationFrame(loop);
+    };
+    loop();
+    canvas.addEventListener('mousedown',this._onDown=e=>this.onDown(e));
+    canvas.addEventListener('mousemove',this._onMove=e=>this.onMove(e));
+    canvas.addEventListener('mouseup',this._onUp=e=>this.onUp(e));
+    canvas.addEventListener('touchstart',this._onTDown=e=>this.onTouchStart(e),{passive:false});
+    canvas.addEventListener('touchmove',this._onTMove=e=>this.onTouchMove(e),{passive:false});
+    canvas.addEventListener('touchend',this._onTUp=e=>this.onTouchEnd(e));
+  }
+
+  destroy(){
+    if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+    canvas.removeEventListener('mousedown',this._onDown);
+    canvas.removeEventListener('mousemove',this._onMove);
+    canvas.removeEventListener('mouseup',this._onUp);
+    canvas.removeEventListener('touchstart',this._onTDown);
+    canvas.removeEventListener('touchmove',this._onTMove);
+    canvas.removeEventListener('touchend',this._onTUp);
+  }
+
+  getPos(e){
+    const r=canvas.getBoundingClientRect();
+    const scaleX=canvas.width/r.width, scaleY=canvas.height/r.height;
+    return {x:(e.clientX-r.left)*scaleX, y:(e.clientY-r.top)*scaleY};
+  }
+  onDown(e){const p=this.getPos(e);this.startDrag(p.x,p.y);}
+  onMove(e){const p=this.getPos(e);this.moveDrag(p.x,p.y);}
+  onUp(e){this.endDrag();}
+  onTouchStart(e){e.preventDefault();const t=e.touches[0];const r=canvas.getBoundingClientRect();const scaleX=canvas.width/r.width,scaleY=canvas.height/r.height;this.startDrag((t.clientX-r.left)*scaleX,(t.clientY-r.top)*scaleY);}
+  onTouchMove(e){e.preventDefault();const t=e.touches[0];const r=canvas.getBoundingClientRect();const scaleX=canvas.width/r.width,scaleY=canvas.height/r.height;this.moveDrag((t.clientX-r.left)*scaleX,(t.clientY-r.top)*scaleY);}
+  onTouchEnd(e){this.endDrag();}
+
+  startDrag(x,y){
+    if(this.launched||this.gameOver||this.currentBird>=this.birdQueue.length) return;
+    const dx=x-this.slingshotX, dy=y-this.slingshotY;
+    if(Math.sqrt(dx*dx+dy*dy)<60){
+      this.dragging=true; this.dragX=x; this.dragY=y;
+      document.getElementById('slingshot-hint').style.display='none';
+    }
+  }
+  moveDrag(x,y){
+    if(!this.dragging) return;
+    const maxPull=80;
+    const dx=x-this.slingshotX, dy=y-this.slingshotY;
+    const d=Math.sqrt(dx*dx+dy*dy);
+    if(d>maxPull){
+      this.dragX=this.slingshotX+dx/d*maxPull;
+      this.dragY=this.slingshotY+dy/d*maxPull;
+    } else {
+      this.dragX=x; this.dragY=y;
+    }
+  }
+  endDrag(){
+    if(!this.dragging) return;
+    this.dragging=false;
+    const bird=this.birdQueue[this.currentBird];
+    if(!bird) return;
+    const power=14;
+    const dx=this.slingshotX-this.dragX, dy=this.slingshotY-this.dragY;
+    const d=Math.sqrt(dx*dx+dy*dy);
+    const vx=dx/d*power*(d/80), vy=dy/d*power*(d/80);
+    this.launched=true;
+    this.birdsInFlight.push({
+      x:this.dragX, y:this.dragY, vx, vy, r:12,
+      bird, trail:[], alive:true, activated:false, frame:0
+    });
+    this.currentBird++;
+    this.renderHUDBirds();
+    setTimeout(()=>{this.launched=false;},300);
+  }
+
+  update(){
+    this.frame++;
+    const W=this.W, H=this.H;
+    const groundY=H*0.8;
+    
+    // Shake decay
+    this.shakeX*=0.85; this.shakeY*=0.85;
+    
+    // Update inflight birds
+    this.birdsInFlight.forEach(b=>{
+      if(!b.alive) return;
+      b.trail.push({x:b.x,y:b.y});
+      if(b.trail.length>12) b.trail.shift();
+      b.vx+=this.wind;
+      b.vy+=this.gravity;
+      b.x+=b.vx; b.y+=b.vy;
+      b.frame++;
+      
+      // Check enemy collision
+      this.enemies.forEach(e=>{
+        if(!e.alive) return;
+        const dx=b.x-e.x, dy=b.y-e.y;
+        if(Math.sqrt(dx*dx+dy*dy)<b.r+e.r){
+          this.hitEnemy(e, b);
+          if(b.bird.special==='triple' && !b.activated){
+            b.activated=true;
+            this.spawnSplitBirds(b);
+          }
+          b.alive=false;
+          this.addParticles(e.x,e.y,'#FFD700',8);
+        }
+      });
+
+      // Check block collision
+      this.blocks.forEach((blk,bi)=>{
+        if(blk.hp<=0) return;
+        if(b.x>blk.x&&b.x<blk.x+blk.w&&b.y>blk.y&&b.y<blk.y+blk.h){
+          blk.hp=(blk.hp||3)-1;
+          if(blk.hp<=0) blk.color='rgba(0,0,0,0)';
+          this.addParticles(b.x,b.y,'#8B4513',5);
+          if(b.bird.special!=='heavy') b.vy*=-0.4;
+          b.vx*=0.5;
+          this.score+=10;
+          this.shakeX=(Math.random()-.5)*8; this.shakeY=(Math.random()-.5)*8;
+        }
+      });
+      
+      // Ground/out of bounds
+      if(b.y>groundY){
+        this.addParticles(b.x,groundY,'#888',4);
+        b.alive=false;
+      }
+      if(b.x>W+50||b.x<-100||b.y>H+50) b.alive=false;
+    });
+    
+    // Moving platform
+    if(this.movingPlatform){
+      const mp=this.movingPlatform;
+      mp.x+=mp.dir*mp.speed;
+      if(mp.x>W*0.75||mp.x<W*0.35) mp.dir*=-1;
+    }
+    
+    // Random obstacles
+    if(this.randomObstacles){
+      this.randomObstacles.forEach(o=>{
+        o.vy+=0.1;
+        o.x+=o.vx; o.y+=o.vy;
+        if(o.y>groundY-o.r){o.y=groundY-o.r;o.vy*=-0.6;}
+        if(o.x<0||o.x>W) o.vx*=-1;
+      });
+    }
+    
+    // Enemy wobble
+    this.enemies.forEach(e=>{if(e.alive) e.wobble=Math.sin(this.frame*.1)*2;});
+
+    // Update particles
+    this.particles=this.particles.filter(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.2; p.life-=1; return p.life>0;
+    });
+
+    // Win/lose check
+    const aliveEnemies=this.enemies.filter(e=>e.alive).length;
+    document.getElementById('hud-enemies').textContent=`👾 ${aliveEnemies}`;
+    document.getElementById('hud-score').textContent=this.score;
+
+    if(aliveEnemies===0 && !this.gameOver){
+      this.gameOver=true; this.won=true;
+      this.score+=this.birdQueue.length-this.currentBird)*500;
+      this.score=Math.max(0,this.score);
+      setTimeout(()=>this.showWin(),800);
+    }
+    
+    if(!this.won && !this.gameOver){
+      const birdsLeft=this.birdQueue.length-this.currentBird;
+      const flightAlive=this.birdsInFlight.filter(b=>b.alive).length;
+      if(birdsLeft===0 && flightAlive===0 && this.birdsInFlight.length>0){
+        this.gameOver=true;
+        if(aliveEnemies>0) setTimeout(()=>this.showLose(),600);
+      }
+    }
+  }
+
+  hitEnemy(e, b){
+    e.hp--;
+    if(e.hp<=0){
+      e.alive=false;
+      this.score+=b.bird.special==='heavy'?300:100;
+      this.shakeX=(Math.random()-.5)*12; this.shakeY=(Math.random()-.5)*12;
+      this.addParticles(e.x,e.y,e.type==='prince'?'#ff6b35':'#4a9eff',12);
+    } else {
+      e.wobble=10;
+      this.score+=50;
+    }
+  }
+
+  spawnSplitBirds(b){
+    [-20,20].forEach(angle=>{
+      const rad=angle*Math.PI/180;
+      const cos=Math.cos(rad), sin=Math.sin(rad);
+      this.birdsInFlight.push({
+        x:b.x, y:b.y,
+        vx:b.vx*cos-b.vy*sin,
+        vy:b.vx*sin+b.vy*cos,
+        r:8, bird:{...b.bird,emoji:'🔥'}, trail:[], alive:true, activated:true, frame:0
+      });
+    });
+  }
+
+  addParticles(x,y,color,n){
+    for(let i=0;i<n;i++){
+      this.particles.push({
+        x,y,color,
+        vx:(Math.random()-.5)*6,
+        vy:(Math.random()-.5)*6-2,
+        life:20+Math.random()*15
+      });
+    }
+  }
+
+  showWin(){
+    const stars = this.score>1000?'⭐⭐⭐':this.score>500?'⭐⭐':'⭐';
+    document.getElementById('win-stars').textContent=stars;
+    document.getElementById('win-score').textContent=`Score: ${this.score}`;
+    
+    // Save progress
+    const key = getLevelKey(this.world.id, this.level.n);
+    gameState.progress[key]=true;
+    gameState.progress[key+'-stars']=stars;
+    saveProgress();
+
+    // Check reward
+    const unlockArea = document.getElementById('unlock-area');
+    unlockArea.innerHTML='';
+    
+    const completedInWorld = this.world.levels.filter(l=>gameState.progress[getLevelKey(this.world.id,l.n)]).length;
+    if(completedInWorld===this.world.levels.length && this.world.reward){
+      unlockArea.innerHTML=`<div class="unlock-banner"><span class="bird-big">${this.world.rewardEmoji}</span><p>🔓 ${this.world.reward} UNLOCKED!</p></div>`;
+    }
+
+    const subtitle = this.level.boss ? `💀 BOSS DEFEATED!` : `Level ${this.level.n} Complete!`;
+    document.getElementById('win-subtitle').textContent=subtitle;
+    
+    const hasNext = this.li < this.world.levels.length-1 || this.wi < GAME_DATA.worlds.length-1;
+    document.getElementById('next-level-btn').style.display=hasNext?'block':'none';
+    
+    // Final level -> secret ending
+    if(this.level.final){
+      setTimeout(()=>showSecretEnding(), 2000);
+      document.getElementById('next-level-btn').style.display='none';
+    }
+    
+    document.getElementById('win-overlay').classList.add('show');
+    this.destroy();
+  }
+
+  showLose(){
+    document.getElementById('lose-overlay').classList.add('show');
+    this.destroy();
+  }
+
+  draw(){
+    const ctx=this.ctx, W=this.W, H=this.H;
+    const groundY=H*0.8;
+    ctx.save();
+    ctx.translate(this.shakeX,this.shakeY);
+
+    // Sky gradient
+    const sky=ctx.createLinearGradient(0,0,0,groundY);
+    sky.addColorStop(0,this.skyColor);
+    sky.addColorStop(1,this.level.n>=16?'#2d0a0a':'#1a2a4a');
+    ctx.fillStyle=sky;
+    ctx.fillRect(0,0,W,H);
+
+    // Stars
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    for(let i=0;i<30;i++){
+      const sx=(i*137.5)%W, sy=(i*89.3)%(groundY*.8);
+      const s=Math.sin(this.frame*.05+i)>.7?2:1;
+      ctx.fillRect(sx,sy,s,s);
+    }
+
+    // Moving platform
+    if(this.movingPlatform){
+      const mp=this.movingPlatform;
+      ctx.fillStyle='#8B6914'; ctx.strokeStyle='#FFD700'; ctx.lineWidth=2;
+      ctx.beginPath();ctx.roundRect(mp.x,mp.y,mp.w,mp.h,4);ctx.fill();ctx.stroke();
+    }
+
+    // Random obstacles
+    if(this.randomObstacles){
+      this.randomObstacles.forEach(o=>{
+        ctx.fillStyle='rgba(255,100,50,0.7)';ctx.strokeStyle='#ff4a00';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#fff';ctx.font=`${o.r}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('😂',o.x,o.y);
+      });
+    }
+
+    // Ground
+    const grd=ctx.createLinearGradient(0,groundY,0,H);
+    grd.addColorStop(0,'#2d5a1b');grd.addColorStop(0.1,'#1a3a0f');grd.addColorStop(1,'#0d1f07');
+    ctx.fillStyle=grd;ctx.fillRect(0,groundY,W,H-groundY);
+    ctx.fillStyle='#3d7a2b';ctx.fillRect(0,groundY,W,6);
+
+    // Blocks
+    this.blocks.forEach(blk=>{
+      if((blk.hp||3)<=0) return;
+      const alpha=(blk.hp||3)/3;
+      ctx.globalAlpha=alpha;
+      ctx.fillStyle=blk.color;
+      ctx.strokeStyle='rgba(0,0,0,0.5)';ctx.lineWidth=1;
+      ctx.fillRect(blk.x,blk.y,blk.w,blk.h);
+      ctx.strokeRect(blk.x,blk.y,blk.w,blk.h);
+      // Cracks
+      if((blk.hp||3)<3){
+        ctx.strokeStyle='rgba(0,0,0,0.4)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(blk.x+blk.w*.2,blk.y);ctx.lineTo(blk.x+blk.w*.5,blk.y+blk.h*.4);ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    });
+
+    // Slingshot
+    const sx=this.slingshotX, sy=this.slingshotY;
+    ctx.strokeStyle='#8B4513';ctx.lineWidth=8;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(sx-12,sy);ctx.lineTo(sx,sy-40);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx+12,sy);ctx.lineTo(sx,sy-40);ctx.stroke();
+    ctx.fillStyle='#6B3410';
+    ctx.beginPath();ctx.ellipse(sx,sy+2,8,20,0,0,Math.PI*2);ctx.fill();
+
+    // Drag line & preview bird
+    if(this.dragging && this.currentBird<this.birdQueue.length){
+      const bird=this.birdQueue[this.currentBird];
+      // Rubber bands
+      ctx.strokeStyle='rgba(255,200,50,0.8)';ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(sx-8,sy-30);ctx.lineTo(this.dragX,this.dragY);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx+8,sy-30);ctx.lineTo(this.dragX,this.dragY);ctx.stroke();
+      // Trajectory preview
+      let tx=this.dragX, ty=this.dragY;
+      const tvx=(sx-this.dragX)/80*14, tvy=(sy-this.dragY)/80*14;
+      ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=2;ctx.setLineDash([4,8]);
+      ctx.beginPath();ctx.moveTo(tx,ty);
+      for(let i=0;i<40;i++){
+        tx+=tvx;ty+=tvy+(i*this.gravity);
+        if(ty>groundY) break;
+        ctx.lineTo(tx,ty);
+      }
+      ctx.stroke();ctx.setLineDash([]);
+      // Bird on sling
+      ctx.font='22px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(bird.emoji,this.dragX,this.dragY);
+    } else if(!this.launched && this.currentBird<this.birdQueue.length){
+      // Show next bird on slingshot
+      const bird=this.birdQueue[this.currentBird];
+      ctx.font='24px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(bird.emoji,sx,sy-50);
+    }
+
+    // Birds in flight
+    this.birdsInFlight.forEach(b=>{
+      if(!b.alive) return;
+      // Trail
+      b.trail.forEach((t,i)=>{
+        const alpha=i/b.trail.length*0.4;
+        ctx.globalAlpha=alpha;
+        ctx.fillStyle=b.bird.color;
+        const s=b.r*(i/b.trail.length);
+        ctx.beginPath();ctx.arc(t.x,t.y,s,0,Math.PI*2);ctx.fill();
+      });
+      ctx.globalAlpha=1;
+      ctx.font=`${b.r*2}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(b.bird.emoji,b.x,b.y);
+    });
+
+    // Enemies
+    this.enemies.forEach(e=>{
+      if(!e.alive) return;
+      const wobble=e.wobble||0;
+      ctx.font='24px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(e.emoji,e.x+wobble,e.y);
+      // HP bar for boss
+      if(e.hp>1){
+        ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(e.x-15,e.y-22,30,4);
+        ctx.fillStyle='#ff4a4a';ctx.fillRect(e.x-15,e.y-22,(e.hp/3)*30,4);
+      }
+    });
+
+    // Particles
+    this.particles.forEach(p=>{
+      ctx.globalAlpha=p.life/35;
+      ctx.fillStyle=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+
+    // Wind indicator
+    if(Math.abs(this.wind)>0.005){
+      ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='14px Nunito';ctx.textAlign='left';
+      ctx.fillText(`💨 ${this.wind>0?'→':'←'}`,10,H*0.9);
+    }
+
+    ctx.restore();
+  }
+}
+
+function togglePause(){
+  isPaused=!isPaused;
+  document.querySelector('.pause-btn').textContent=isPaused?'▶ RESUME':'⏸ PAUSE';
+}
+
+function restartLevel(){
+  document.getElementById('win-overlay').classList.remove('show');
+  document.getElementById('lose-overlay').classList.remove('show');
+  startGameLevel(gameState.currentWorld, gameState.currentLevel);
+}
+
+function nextLevel(){
+  document.getElementById('win-overlay').classList.remove('show');
+  const world=GAME_DATA.worlds[gameState.currentWorld];
+  if(gameState.currentLevel<world.levels.length-1){
+    loadLevel(gameState.currentWorld, gameState.currentLevel+1);
+  } else if(gameState.currentWorld<GAME_DATA.worlds.length-1){
+    loadLevel(gameState.currentWorld+1, 0);
+  } else {
+    showScreen('world-screen');
+  }
+}
+
+function showSecretEnding(){
+  document.getElementById('win-overlay').classList.remove('show');
+  showScreen('ending-screen');
+  gameState.endlessUnlocked=true;
+}
+
+function unlockEndless(){
+  gameState.endlessUnlocked=true;
+}
+
+function showEndless(){
+  if(!gameState.endlessUnlocked){
+    alert('🔒 Complete all 20 levels to unlock Endless Mode!');
+    return;
+  }
+  showScreen('endless-screen');
+}
+
+function startEndless(){
+  // Endless mode loads a random level variant
+  const endlessLevel = {
+    n:99, name:"ENDLESS CHAOS", desc:"Infinite brothers, infinite chaos!",
+    boss:false, enemies:5+Math.floor(Math.random()*4), wind:Math.random()*2-1,
+    random:true
+  };
+  gameState.currentWorld=3;
+  gameState.currentLevel=4;
+  const world={...GAME_DATA.worlds[3]};
+  showScreen('game-screen');
+  canvas=document.getElementById('game-canvas');
+  ctx=canvas.getContext('2d');
+  const W=Math.min(window.innerWidth,800);
+  const H=Math.round(W*.5625);
+  canvas.width=W; canvas.height=H;
+  physicsWorld=new PhysicsGame(canvas,ctx,world,endlessLevel,3,4);
+  physicsWorld.start();
+}
+
+// STARS BACKGROUND
+function createStars(){
+  const container=document.getElementById('stars-bg');
+  for(let i=0;i<80;i++){
+    const star=document.createElement('div');
+    star.className='star';
+    star.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s`;
+    container.appendChild(star);
+  }
+}
+
+// Fix syntax error in update method
+PhysicsGame.prototype.update = function(){
+  this.frame++;
+  const W=this.W, H=this.H;
+  const groundY=H*0.8;
+  this.shakeX*=0.85; this.shakeY*=0.85;
+  this.birdsInFlight.forEach(b=>{
+    if(!b.alive) return;
+    b.trail.push({x:b.x,y:b.y});
+    if(b.trail.length>12) b.trail.shift();
+    b.vx+=this.wind; b.vy+=this.gravity;
+    b.x+=b.vx; b.y+=b.vy; b.frame++;
+    this.enemies.forEach(e=>{
+      if(!e.alive) return;
+      const dx=b.x-e.x, dy=b.y-e.y;
+      if(Math.sqrt(dx*dx+dy*dy)<b.r+e.r){
+        this.hitEnemy(e,b);
+        if(b.bird.special==='triple'&&!b.activated){b.activated=true;this.spawnSplitBirds(b);}
+        b.alive=false;
+        this.addParticles(e.x,e.y,'#FFD700',8);
+      }
+    });
+    this.blocks.forEach(blk=>{
+      if((blk.hp||3)<=0) return;
+      if(b.x>blk.x&&b.x<blk.x+blk.w&&b.y>blk.y&&b.y<blk.y+blk.h){
+        blk.hp=(blk.hp||3)-1;
+        if(blk.hp<=0) blk.color='rgba(0,0,0,0)';
+        this.addParticles(b.x,b.y,'#8B4513',5);
+        if(b.bird.special!=='heavy') b.vy*=-0.4;
+        b.vx*=0.5;
+        this.score+=10;
+        this.shakeX=(Math.random()-.5)*8; this.shakeY=(Math.random()-.5)*8;
+      }
+    });
+    if(b.y>groundY){this.addParticles(b.x,groundY,'#888',4);b.alive=false;}
+    if(b.x>W+50||b.x<-100||b.y>H+50) b.alive=false;
+  });
+  if(this.movingPlatform){
+    const mp=this.movingPlatform;
+    mp.x+=mp.dir*mp.speed;
+    if(mp.x>W*0.75||mp.x<W*0.35) mp.dir*=-1;
+  }
+  if(this.randomObstacles){
+    this.randomObstacles.forEach(o=>{
+      o.vy+=0.1; o.x+=o.vx; o.y+=o.vy;
+      if(o.y>groundY-o.r){o.y=groundY-o.r;o.vy*=-0.6;}
+      if(o.x<0||o.x>W) o.vx*=-1;
+    });
+  }
+  this.enemies.forEach(e=>{if(e.alive) e.wobble=Math.sin(this.frame*.1)*2;});
+  this.particles=this.particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.2;p.life-=1;return p.life>0;});
+  const aliveEnemies=this.enemies.filter(e=>e.alive).length;
+  document.getElementById('hud-enemies').textContent=`👾 ${aliveEnemies}`;
+  document.getElementById('hud-score').textContent=this.score;
+  if(aliveEnemies===0&&!this.gameOver){
+    this.gameOver=true;this.won=true;
+    this.score+=Math.max(0,(this.birdQueue.length-this.currentBird)*500);
+    setTimeout(()=>this.showWin(),800);
+  }
+  if(!this.won&&!this.gameOver){
+    const birdsLeft=this.birdQueue.length-this.currentBird;
+    const flightAlive=this.birdsInFlight.filter(b=>b.alive).length;
+    if(birdsLeft===0&&flightAlive===0&&this.birdsInFlight.length>0){
+      this.gameOver=true;
+      if(aliveEnemies>0) setTimeout(()=>this.showLose(),600);
+    }
+  }
+};
+
+// INIT
+createStars();
+renderWorlds();
+</script>
+</body>
+</html>
